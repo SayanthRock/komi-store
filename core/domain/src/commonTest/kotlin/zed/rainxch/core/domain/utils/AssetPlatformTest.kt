@@ -58,4 +58,34 @@ class AssetPlatformTest {
         assertEquals(DiscoveryPlatform.Android, assetPlatformOf("app-arm64-v8a-release.apk"))
         assertEquals(DiscoveryPlatform.Android, assetPlatformOf("v2rayNG_2.2.5_universal.apk"))
     }
+
+    @Test
+    fun windows_packages_exclude_signatures_and_checksums() {
+        for (name in listOf("app.msix", "App.MSIXBUNDLE", "setup.msi", "setup.exe")) {
+            assertEquals(DiscoveryPlatform.Windows, assetPlatformOf(name))
+            assertFalse(isArchiveAsset(name))
+        }
+        assertFalse(isWindowsInstaller("app.msix.sha256"))
+        assertFalse(isWindowsInstaller("app.msixbundle.sig"))
+        assertFalse(isWindowsInstaller("app.msixupload"))
+    }
+
+    @Test
+    fun archives_are_detected_by_name() {
+        assertTrue(isArchiveAsset("komi-store-1.0.0.zip"))
+        assertTrue(isArchiveAsset("komi-store-1.0.0.ZIP"))
+        assertTrue(isArchiveAsset("komi-store-1.0.0.7z"))
+        assertTrue(isArchiveAsset("komi-store-1.0.0.tar.gz"))
+        assertTrue(isArchiveAsset("komi-store-1.0.0.tar.xz"))
+        assertTrue(isArchiveAsset("komi-store-1.0.0.tar.zst"))
+        assertTrue(isArchiveAsset("komi-store-1.0.0.tgz"))
+    }
+
+    @Test
+    fun installers_are_never_archives() {
+        assertFalse(isArchiveAsset("komi-store-1.0.0.apk"))
+        assertFalse(isArchiveAsset("komi-store-1.0.0.exe"))
+        assertFalse(isArchiveAsset("komi-store-1.0.0-1-x86_64.pkg.tar.zst"))
+        assertFalse(isArchiveAsset("checksums.txt"))
+    }
 }

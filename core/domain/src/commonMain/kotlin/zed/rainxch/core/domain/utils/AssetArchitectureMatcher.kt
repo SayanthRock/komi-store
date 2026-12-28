@@ -13,6 +13,16 @@ object AssetArchitectureMatcher {
         data object Foreign : Match
     }
 
+    // Brave encodes the ABI without separators. Its "Universal" build is still ARM64 only.
+    private val braveApkArchitectures =
+        mapOf(
+            "bravemonox64.apk" to SystemArchitecture.X86_64,
+            "bravemonox86.apk" to SystemArchitecture.X86,
+            "bravemonoarm.apk" to SystemArchitecture.ARM,
+            "bravemonoarm64.apk" to SystemArchitecture.AARCH64,
+            "bravearm64universal.apk" to SystemArchitecture.AARCH64,
+        )
+
     private val universalRegex = boundary("universal", "noarch", "all-arch", "fat")
     private val concatenatedUniversalRegex = Regex("(arm64|x64|x86-64|aarch64)universal([^a-z0-9]|$)")
     private val monoSuffixRegex = Regex("mono(x64|x86-64|arm64|aarch64|x86|arm)([^a-z0-9]|$)")
@@ -57,6 +67,7 @@ object AssetArchitectureMatcher {
         val name = assetName.lowercase().replace('_', '-')
         val concatenated = concatenatedUniversalRegex.find(name)?.groupValues?.get(1)
         val mono = monoSuffixRegex.find(name)?.groupValues?.get(1)
+        braveApkArchitectures[name]?.let { return Match.Known(it) }
         return when {
             concatenated == "x64" || concatenated == "x86-64" -> Match.Known(SystemArchitecture.X86_64)
             concatenated == "arm64" || concatenated == "aarch64" -> Match.Known(SystemArchitecture.AARCH64)
