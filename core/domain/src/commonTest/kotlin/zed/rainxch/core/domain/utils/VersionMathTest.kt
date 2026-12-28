@@ -461,6 +461,23 @@ class VersionMathTest {
     }
 
     @Test
+    fun a_nightly_prefixed_tag_orders_by_its_embedded_version() {
+        assertTrue(
+            VersionMath.isVersionNewer(
+                "nightly-0.1.3-1001-gbb40a7307-20261216-142454",
+                "0.1.3-983-g22f241b71",
+            ),
+        )
+        assertFalse(
+            VersionMath.isVersionNewer(
+                "nightly-0.1.3-983-g22f241b71",
+                "0.1.3-1001-gbb40a7307",
+            ),
+        )
+        assertEquals("nightly", VersionMath.normalizeVersion("nightly"))
+    }
+
+    @Test
     fun a_blank_stored_baseline_reads_as_no_baseline() {
         assertTrue(
             VersionMath.shouldReportTimestampUpdate(

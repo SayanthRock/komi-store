@@ -725,7 +725,9 @@ class ExternalImportRepositoryImpl(
                 RepoMatchSource.FINGERPRINT,
             )
         private const val MATCH_BATCH_SIZE = 25
-        private const val FINGERPRINT_CONFIDENCE = 0.92
+        // A signing key identifies the developer, not the app, so a fingerprint-only
+        // match stays below the auto-link threshold and needs user review.
+        private const val FINGERPRINT_CONFIDENCE = 0.80
         private const val SEARCH_OVERRIDE_CONFIDENCE = 0.5
         private const val SEARCH_LIMIT = 10
         private const val MAX_SEARCH_QUERY_LEN = 100
