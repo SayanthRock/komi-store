@@ -115,6 +115,8 @@ class TweaksViewModel(
                     loadIncludePreReleases()
                     loadHideSeenEnabled()
                     loadScrollbarEnabled()
+                    loadStartTab()
+                    loadUpdateDelayDays()
                     loadContentWidth()
                     loadDisplayModeId()
                     loadTranslationSettings()
@@ -481,6 +483,22 @@ class TweaksViewModel(
         }
     }
 
+    private fun loadStartTab() {
+        viewModelScope.launch {
+            tweaksRepository.getStartTab().collect { tab ->
+                _state.update { it.copy(startTab = tab) }
+            }
+        }
+    }
+
+    private fun loadUpdateDelayDays() {
+        viewModelScope.launch {
+            tweaksRepository.getUpdateDelayDays().collect { days ->
+                _state.update { it.copy(updateDelayDays = days) }
+            }
+        }
+    }
+
     private fun loadContentWidth() {
         viewModelScope.launch {
             tweaksRepository.getContentWidth().collect { width ->
@@ -654,6 +672,18 @@ class TweaksViewModel(
             is TweaksAction.OnFontThemeSelected -> {
                 viewModelScope.launch {
                     tweaksRepository.setFontTheme(action.fontTheme)
+                }
+            }
+
+            is TweaksAction.OnStartTabSelected -> {
+                viewModelScope.launch {
+                    tweaksRepository.setStartTab(action.tab)
+                }
+            }
+
+            is TweaksAction.OnUpdateDelayDaysSelected -> {
+                viewModelScope.launch {
+                    tweaksRepository.setUpdateDelayDays(action.days)
                 }
             }
 

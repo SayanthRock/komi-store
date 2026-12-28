@@ -18,6 +18,7 @@ import zed.rainxch.core.domain.logging.KomiStoreLogger
 import zed.rainxch.core.domain.model.appearance.AccentId
 import zed.rainxch.core.domain.model.appearance.AppPersonality
 import zed.rainxch.core.domain.model.appearance.MangaPaperId
+import zed.rainxch.core.domain.model.settings.StartTab
 import zed.rainxch.core.domain.repository.InstalledAppsRepository
 import zed.rainxch.core.domain.repository.RateLimitRepository
 import zed.rainxch.core.domain.repository.TweaksRepository
@@ -116,6 +117,8 @@ class MainViewModel(
                     Appearance(personality, accent, paper, amoled, isDark)
                 }.combine(tweaksRepository.getAppLanguage()) { appearance, appLanguageTag ->
                     appearance.copy(appLanguageTag = appLanguageTag)
+                }.combine(tweaksRepository.getStartTab()) { appearance, startTab ->
+                    appearance.copy(startTab = startTab)
                 }.collect { snapshot ->
                     localizationManager.setActiveLanguageTag(snapshot.appLanguageTag)
                     _state.update { it.withAppearance(snapshot).copy(isAppearanceLoaded = true) }
@@ -191,6 +194,7 @@ private data class Appearance(
     val isAmoledTheme: Boolean,
     val isDarkTheme: Boolean?,
     val appLanguageTag: String? = null,
+    val startTab: StartTab = StartTab.EXPLORE,
 )
 
 private fun MainState.withAppearance(snapshot: Appearance): MainState =
@@ -201,4 +205,5 @@ private fun MainState.withAppearance(snapshot: Appearance): MainState =
         isAmoledTheme = snapshot.isAmoledTheme,
         isDarkTheme = snapshot.isDarkTheme,
         appLanguageTag = snapshot.appLanguageTag,
+        startTab = snapshot.startTab,
     )

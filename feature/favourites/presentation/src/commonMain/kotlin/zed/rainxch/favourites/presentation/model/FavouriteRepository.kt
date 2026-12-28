@@ -12,4 +12,5 @@ data class FavouriteRepository(
     val latestRelease: String?,
     val latestReleaseUrl: String?,
     val isCurrentUserOwner: Boolean = false,
+    val isInstalled: Boolean = false,
 )

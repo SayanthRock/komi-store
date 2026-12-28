@@ -44,6 +44,15 @@ class AssetPlatformTest {
     }
 
     @Test
+    fun magisk_module_zips_group_under_android() {
+        assertTrue(isAndroidModuleZip("HMA-OSS-Zygisk-v3.0.zip"))
+        assertTrue(isAndroidModuleZip("module-magisk.zip"))
+        assertFalse(isAndroidModuleZip("source-code.zip"))
+        assertEquals(DiscoveryPlatform.Android, assetPlatformOf("HMA-OSS-Zygisk-v3.0.zip"))
+        assertEquals(null, assetPlatformOf("source-code.zip"))
+    }
+
+    @Test
     fun alpine_apk_groups_under_linux_not_android() {
         assertEquals(DiscoveryPlatform.Linux, assetPlatformOf("task_3.51.1_linux_arm64.apk"))
         assertEquals(DiscoveryPlatform.Android, assetPlatformOf("app-arm64-v8a-release.apk"))

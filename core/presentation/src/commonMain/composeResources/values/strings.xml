@@ -732,6 +732,12 @@
     <string name="update_signing_key_mismatch">Signing key mismatch: the update was signed by a different developer. Update blocked.</string>
 
 
+    <string name="start_tab_title">Start tab</string>
+    <string name="start_tab_description">Tab shown when the app opens</string>
+    <string name="update_delay_title">Delay automatic updates</string>
+    <string name="update_delay_description">Wait this many days after a release before installing it automatically</string>
+    <string name="update_delay_days">%1$d days</string>
+    <string name="update_delay_off">Off</string>
     <string name="scrollbar_option_title">Scrollbar</string>
     <string name="scrollbar_option_description">Show scrollbar on scrollable lists (desktop)</string>
 

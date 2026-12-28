@@ -28,7 +28,8 @@ fun shouldFallbackToGithubOrRethrow(
 
         is BackendException -> {
             cause.statusCode in 500..599 ||
-                (isSignedIn && cause.statusCode in setOf(401, 403, 404))
+                cause.statusCode == 404 ||
+                (isSignedIn && cause.statusCode in setOf(401, 403))
         }
 
         else -> {

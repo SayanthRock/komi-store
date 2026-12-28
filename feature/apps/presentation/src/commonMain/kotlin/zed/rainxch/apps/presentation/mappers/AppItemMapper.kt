@@ -6,6 +6,7 @@ import zed.rainxch.apps.presentation.model.InstalledAppUi
 import zed.rainxch.apps.presentation.model.UpdateState
 import zed.rainxch.apps.presentation.resolveVersionLine
 import zed.rainxch.core.presentation.utils.formatEpochDate
+import zed.rainxch.core.presentation.utils.formatFileSize
 import zed.rainxch.core.presentation.utils.formatIsoDateOrRaw
 import zed.rainxch.githubstore.core.presentation.res.Res
 import zed.rainxch.githubstore.core.presentation.res.apps_version_dated
@@ -59,6 +60,7 @@ suspend fun InstalledAppUi.toAppItem(
                 targetVersion = versionLine.targetVersion,
                 targetPublishedAt = if (isPendingInstall) null else latestReleasePublishedAt,
                 lastUpdatedAt = lastUpdatedAt,
+                targetAssetSize = if (isUpdateAvailable && !isPendingInstall) latestAssetSize else null,
             ),
         idleVersionLabel =
             buildVersionLabel(
@@ -77,6 +79,7 @@ private suspend fun buildVersionLabel(
     targetVersion: String?,
     targetPublishedAt: String?,
     lastUpdatedAt: Long,
+    targetAssetSize: Long? = null,
 ): String {
     val displayDate =
         if (targetVersion != null) {
@@ -95,9 +98,12 @@ private suspend fun buildVersionLabel(
             installedVersion
         }
 
-    return if (displayDate != null) {
-        getString(Res.string.apps_version_dated, base, displayDate)
-    } else {
-        base
-    }
+    val dated =
+        if (displayDate != null) {
+            getString(Res.string.apps_version_dated, base, displayDate)
+        } else {
+            base
+        }
+    val size = targetAssetSize?.takeIf { it > 0L } ?: return dated
+    return "$dated · ${formatFileSize(size)}"
 }

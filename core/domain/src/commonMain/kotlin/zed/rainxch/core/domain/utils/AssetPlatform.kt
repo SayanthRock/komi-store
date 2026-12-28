@@ -17,9 +17,21 @@ fun isAndroidApk(assetName: String): Boolean {
     return !alpineApkSignature.containsMatchIn(lower)
 }
 
+private val androidModuleZipSignature =
+    Regex("(^|[^a-z0-9])(magisk|zygisk|lsposed|xposed|kernelsu|apatch)([^a-z0-9]|$)")
+
+fun isAndroidModuleZip(assetName: String): Boolean {
+    val lower = assetName.lowercase()
+    return lower.endsWith(".zip") && androidModuleZipSignature.containsMatchIn(lower)
+}
+
 fun assetPlatformOf(assetName: String): DiscoveryPlatform? {
     val lower = assetName.lowercase()
     return when {
+        isAndroidModuleZip(assetName) -> {
+            DiscoveryPlatform.Android
+        }
+
         lower.endsWith(".apk") -> {
             if (isAndroidApk(assetName)) DiscoveryPlatform.Android else DiscoveryPlatform.Linux
         }

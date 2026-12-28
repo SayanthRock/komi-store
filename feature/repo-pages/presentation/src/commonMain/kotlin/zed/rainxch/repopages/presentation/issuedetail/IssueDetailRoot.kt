@@ -341,7 +341,7 @@ private fun CommentComposer(
                         modifier = Modifier.weight(1f),
                         placeholder = stringResource(Res.string.repo_pages_comment_hint),
                         multiline = true,
-                        rows = 4,
+                        rows = text.count { it == '\n' }.plus(1).coerceIn(1, 4),
                         enabled = !isPosting,
                     )
 

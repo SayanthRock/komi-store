@@ -44,6 +44,7 @@ import zed.rainxch.auth.presentation.AuthenticationRoot
 import zed.rainxch.core.domain.isDesktop
 import zed.rainxch.core.domain.model.appearance.ContentWidth
 import zed.rainxch.core.domain.model.repository.DiscoveryPlatform
+import zed.rainxch.core.domain.model.settings.StartTab
 import zed.rainxch.core.presentation.components.adaptive.AdaptiveDetailArgs
 import zed.rainxch.core.presentation.components.adaptive.AdaptiveListDetailScaffold
 import zed.rainxch.core.presentation.components.adaptive.rememberAdaptiveListDetailState
@@ -97,6 +98,7 @@ fun AppNavigation(
     navController: NavHostController,
     isScrollbarEnabled: Boolean,
     contentWidth: ContentWidth,
+    startTab: StartTab = StartTab.EXPLORE,
 ) {
     val appsViewModel = koinViewModel<AppsViewModel>()
     val appsState by appsViewModel.state.collectAsStateWithLifecycle()
@@ -171,7 +173,14 @@ fun AppNavigation(
                         val motion = LocalPersonality.current.motion
                         NavHost(
                             navController = navController,
-                            startDestination = GithubStoreGraph.ExploreScreen,
+                            startDestination =
+                                when (startTab) {
+                                    StartTab.EXPLORE -> GithubStoreGraph.ExploreScreen
+                                    StartTab.CHARTS -> GithubStoreGraph.ChartsScreen
+                                    StartTab.SEARCH -> GithubStoreGraph.SearchScreen()
+                                    StartTab.LIBRARY -> GithubStoreGraph.AppsScreen
+                                    StartTab.PROFILE -> GithubStoreGraph.ProfileGraph
+                                },
                             modifier = Modifier.background(LocalPersonality.current.colors.background),
                             enterTransition = {
                                 val from = initialState.bottomNavIndex()

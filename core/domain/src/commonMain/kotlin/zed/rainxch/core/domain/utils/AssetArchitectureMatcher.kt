@@ -14,6 +14,8 @@ object AssetArchitectureMatcher {
     }
 
     private val universalRegex = boundary("universal", "noarch", "all-arch", "fat")
+    private val concatenatedUniversalRegex = Regex("(arm64|x64|x86-64|aarch64)universal([^a-z0-9]|$)")
+    private val monoSuffixRegex = Regex("mono(x64|x86-64|arm64|aarch64|x86|arm)([^a-z0-9]|$)")
     private val x86_64Regex = boundary("x86[_-]64", "amd64", "win64", "x64")
     private val arm64Regex =
         boundary("aarch64", "arm64", "arm64-v8a", "armv8a", "armv8l", "armv8", "arm-v8", "v8a")
@@ -53,7 +55,15 @@ object AssetArchitectureMatcher {
 
     fun matchArchitecture(assetName: String): Match {
         val name = assetName.lowercase().replace('_', '-')
+        val concatenated = concatenatedUniversalRegex.find(name)?.groupValues?.get(1)
+        val mono = monoSuffixRegex.find(name)?.groupValues?.get(1)
         return when {
+            concatenated == "x64" || concatenated == "x86-64" -> Match.Known(SystemArchitecture.X86_64)
+            concatenated == "arm64" || concatenated == "aarch64" -> Match.Known(SystemArchitecture.AARCH64)
+            mono == "x64" || mono == "x86-64" -> Match.Known(SystemArchitecture.X86_64)
+            mono == "arm64" || mono == "aarch64" -> Match.Known(SystemArchitecture.AARCH64)
+            mono == "x86" -> Match.Known(SystemArchitecture.X86)
+            mono == "arm" -> Match.Known(SystemArchitecture.ARM)
             universalRegex.containsMatchIn(name) -> Match.Universal
             x86_64Regex.containsMatchIn(name) -> Match.Known(SystemArchitecture.X86_64)
             arm64Regex.containsMatchIn(name) -> Match.Known(SystemArchitecture.AARCH64)

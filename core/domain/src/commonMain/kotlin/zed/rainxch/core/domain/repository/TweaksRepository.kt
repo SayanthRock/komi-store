@@ -10,6 +10,7 @@ import zed.rainxch.core.domain.model.appearance.FontTheme
 import zed.rainxch.core.domain.model.appearance.MangaPaperId
 import zed.rainxch.core.domain.model.installation.InstallerType
 import zed.rainxch.core.domain.model.repository.DiscoveryPlatform
+import zed.rainxch.core.domain.model.settings.StartTab
 import zed.rainxch.core.domain.model.settings.TranslationProvider
 
 interface TweaksRepository {
@@ -203,6 +204,14 @@ interface TweaksRepository {
     fun getFavouritesSortRule(): Flow<String?>
 
     suspend fun setFavouritesSortRule(name: String)
+
+    fun getStartTab(): Flow<StartTab>
+
+    suspend fun setStartTab(tab: StartTab)
+
+    fun getUpdateDelayDays(): Flow<Int>
+
+    suspend fun setUpdateDelayDays(days: Int)
 
     fun getCustomForgeHosts(): Flow<Set<String>>
 

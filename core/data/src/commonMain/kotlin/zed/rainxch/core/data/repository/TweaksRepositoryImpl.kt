@@ -35,6 +35,7 @@ import zed.rainxch.core.domain.model.appearance.MangaPaperId
 import zed.rainxch.core.domain.model.installation.InstallerType
 import zed.rainxch.core.domain.model.repository.DiscoveryPlatform
 import zed.rainxch.core.domain.model.settings.AppLanguages
+import zed.rainxch.core.domain.model.settings.StartTab
 import zed.rainxch.core.domain.model.settings.TranslationProvider
 import zed.rainxch.core.domain.repository.SYSTEM_DEFAULT_DISPLAY_MODE_ID
 import zed.rainxch.core.domain.repository.TweaksRepository
@@ -503,6 +504,22 @@ class TweaksRepositoryImpl(
         ksafe.safePut(K_FAVOURITES_SORT_RULE, name)
     }
 
+    override fun getStartTab(): Flow<StartTab> =
+        gatedGetFlow(K_START_TAB, "").map { StartTab.fromName(it.ifEmpty { null }) }
+
+    override suspend fun setStartTab(tab: StartTab) {
+        migrationDeferred.await()
+        ksafe.safePut(K_START_TAB, tab.name)
+    }
+
+    override fun getUpdateDelayDays(): Flow<Int> =
+        gatedGetFlow(K_UPDATE_DELAY_DAYS, 0).map { it.coerceIn(0, MAX_UPDATE_DELAY_DAYS) }
+
+    override suspend fun setUpdateDelayDays(days: Int) {
+        migrationDeferred.await()
+        ksafe.safePut(K_UPDATE_DELAY_DAYS, days.coerceIn(0, MAX_UPDATE_DELAY_DAYS))
+    }
+
     private fun legacyEntries(): List<MigrationEntry> =
         listOf(
             MigrationEntry(stringPreferencesKey("app_theme"), K_THEME),
@@ -621,5 +638,8 @@ class TweaksRepositoryImpl(
         private const val K_FAVOURITES_SORT_RULE = "favourites_sort_rule"
         private const val K_CONTENT_WIDTH = "content_width"
         private const val K_CUSTOM_FORGE_HOSTS = "custom_forge_hosts"
+        private const val K_START_TAB = "start_tab"
+        private const val K_UPDATE_DELAY_DAYS = "update_delay_days"
+        private const val MAX_UPDATE_DELAY_DAYS = 30
     }
 }

@@ -17,4 +17,5 @@ suspend fun FavoriteRepo.toFavouriteRepositoryUi(isCurrentUserOwner: Boolean = f
         latestReleaseUrl = latestReleaseUrl,
         addedAtFormatter = formatAddedAt(addedAt),
         isCurrentUserOwner = isCurrentUserOwner,
+        isInstalled = isInstalled,
     )
