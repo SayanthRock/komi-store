@@ -72,6 +72,14 @@ class AssetArchitectureMatcherTest {
     }
 
     @Test
+    fun concatenated_brave_asset_names_classify_correctly() {
+        assertEquals(Match.Known(SystemArchitecture.X86_64), match("BraveMonox64.apk"))
+        assertEquals(Match.Known(SystemArchitecture.AARCH64), match("Bravearm64Universal.apk"))
+        assertFalse(AssetArchitectureMatcher.isCompatible("BraveMonox64.apk", SystemArchitecture.AARCH64))
+        assertTrue(AssetArchitectureMatcher.isCompatible("Bravearm64Universal.apk", SystemArchitecture.AARCH64))
+    }
+
+    @Test
     fun detect_architecture_maps_foreign_and_universal_to_null() {
         assertNull(AssetArchitectureMatcher.detectArchitecture("app-riscv64.AppImage"))
         assertNull(AssetArchitectureMatcher.detectArchitecture("plain.AppImage"))

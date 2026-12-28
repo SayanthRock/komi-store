@@ -38,6 +38,7 @@ import zed.rainxch.core.presentation.components.text.KomiTextRole
 import zed.rainxch.core.presentation.locals.LocalPersonality
 import zed.rainxch.favourites.presentation.model.FavouriteRepository
 import zed.rainxch.githubstore.core.presentation.res.Res
+import zed.rainxch.githubstore.core.presentation.res.installed
 import zed.rainxch.githubstore.core.presentation.res.remove_from_favourites
 import zed.rainxch.githubstore.core.presentation.res.self_owned_badge
 
@@ -138,6 +139,14 @@ fun FavouriteRepositoryItem(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (favouriteRepository.isInstalled) {
+                    KomiChip(
+                        label = stringResource(Res.string.installed),
+                        kind = KomiChipKind.Info,
+                        size = KomiChipSize.Sm,
+                    )
+                }
+
                 favouriteRepository.primaryLanguage?.let { language ->
                     KomiChip(
                         label = language,
