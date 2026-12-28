@@ -33,12 +33,14 @@ import zed.rainxch.core.data.download.RangeRequest
 import zed.rainxch.core.data.network.GithubAssetAuth
 import zed.rainxch.core.data.network.ProxyManager
 import zed.rainxch.core.data.network.resolveAndroidSystemProxy
+import zed.rainxch.core.domain.model.account.HostNames
 import zed.rainxch.core.domain.model.installation.DownloadProgress
 import zed.rainxch.core.domain.model.settings.ProxyConfig
 import zed.rainxch.core.domain.model.settings.ProxyScope
 import zed.rainxch.core.domain.network.AssetIdentity
 import zed.rainxch.core.domain.network.DigestVerifier
 import zed.rainxch.core.domain.network.Downloader
+import zed.rainxch.core.domain.repository.HostTokenRepository
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -58,6 +60,7 @@ class AndroidDownloader(
     private val files: FileLocationsProvider,
     private val tokenStore: TokenStore,
     private val digestVerifier: DigestVerifier,
+    private val hostTokenRepository: HostTokenRepository? = null,
 ) : Downloader {
     private val activeDownloads = ConcurrentHashMap<String, Call>()
     private val idsByName = ConcurrentHashMap<String, MutableSet<String>>()
@@ -150,9 +153,7 @@ class AndroidDownloader(
         flow {
             val client = downloadClient()
 
-            val dirPath = files.appDownloadsDir()
-            val dir = File(dirPath)
-            if (!dir.exists()) dir.mkdirs()
+            val dir = ensureDownloadDir(File(files.appDownloadsDir()))
 
             val rawName =
                 suggestedFileName?.takeIf { it.isNotBlank() }
@@ -246,6 +247,7 @@ class AndroidDownloader(
         identity: AssetIdentity?,
         emit: suspend (DownloadProgress) -> Unit,
     ) {
+        partFile.parentFile?.let { ensureDownloadDir(it) }
         val stored = readIdentity(metaFile)
         val reusable =
             PartialOwnership.decideReuse(
@@ -409,6 +411,8 @@ class AndroidDownloader(
                     if (GithubAssetAuth.isGithubApiHost(url)) {
                         header("Accept", "application/octet-stream")
                     }
+                } else {
+                    forgeToken(url)?.let { header("Authorization", "token $it") }
                 }
                 if (rangeHeader != null) header("Range", rangeHeader)
             }.build()
@@ -456,6 +460,33 @@ class AndroidDownloader(
         } catch (_: Exception) {
             null
         }
+
+    private suspend fun forgeToken(url: String): String? {
+        val repository = hostTokenRepository ?: return null
+        if (!url.startsWith("https://", ignoreCase = true)) return null
+        val host =
+            runCatching { java.net.URI(url).host }.getOrNull()?.takeIf { it.isNotBlank() }
+                ?: return null
+        return try {
+            repository
+                .get(HostNames.apiHostToTokenHost(host))
+                ?.token
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun ensureDownloadDir(dir: File): File {
+        if (!dir.isDirectory) dir.mkdirs()
+        if (!dir.isDirectory) {
+            throw kotlinx.io.IOException("Download directory could not be created: ${dir.absolutePath}")
+        }
+        return dir
+    }
 
     private fun moveAtomic(
         source: File,

@@ -50,7 +50,8 @@ class MirrorRepositoryImpl(
     private val json = Json { ignoreUnknownKeys = true }
     private val cacheTtlMs = 60L * 60 * 1000
 
-    private val _catalog = MutableStateFlow<List<MirrorConfig>>(emptyList())
+    private val _catalog =
+        MutableStateFlow<List<MirrorConfig>>(BundledMirrors.ALL.sortedBy { it.status.ordinal })
     private val _measuredLatencies = MutableStateFlow<Map<String, Int>>(emptyMap())
     private val _removedNotices = MutableSharedFlow<MirrorRemoved>(
         replay = 0,

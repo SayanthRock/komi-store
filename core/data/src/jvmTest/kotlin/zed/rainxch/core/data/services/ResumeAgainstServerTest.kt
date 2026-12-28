@@ -333,6 +333,24 @@ class ResumeAgainstServerTest {
         )
     }
 
+    @Test
+    fun a_deleted_download_directory_is_recreated_before_writing() =
+        runBlocking {
+            withServer(Mode.HONOUR_RANGE) { server ->
+                withTempDownloadsDir { dir ->
+                    dir.deleteRecursively()
+                    newDownloader(dir)
+                        .download(
+                            url = server.url,
+                            suggestedFileName = scopedName,
+                            bypassMirror = true,
+                            identity = identity,
+                        ).toList()
+                    assertContentEquals(body, File(dir, scopedName).readBytes())
+                }
+            }
+        }
+
     private fun newDownloader(dir: File) =
         DesktopDownloader(
             files = FakeFileLocations(dir),
