@@ -35,9 +35,12 @@ import zed.rainxch.core.domain.model.error.RateLimitException
 import zed.rainxch.core.domain.model.installation.DeviceApp
 import zed.rainxch.core.domain.model.installation.InstallSource
 import zed.rainxch.core.domain.model.installation.InstalledApp
+import zed.rainxch.core.domain.model.repository.FavoriteRepo
 import zed.rainxch.core.domain.model.transfer.ExportedApp
 import zed.rainxch.core.domain.model.transfer.ExportedAppList
+import zed.rainxch.core.domain.model.transfer.ExportedFavourite
 import zed.rainxch.core.domain.model.transfer.ObtainiumExport
+import zed.rainxch.core.domain.repository.FavouritesRepository
 import zed.rainxch.core.domain.repository.InstalledAppsRepository
 import zed.rainxch.core.domain.repository.TweaksRepository
 import zed.rainxch.core.domain.system.PackageMonitor
@@ -55,6 +58,7 @@ class AppsRepositoryImpl(
     private val packageMonitor: PackageMonitor,
     private val tweaksRepository: TweaksRepository,
     private val forgejoClientRegistry: zed.rainxch.core.data.network.ForgejoClientRegistry,
+    private val favouritesRepository: FavouritesRepository,
 ) : AppsRepository {
     private val httpClient: HttpClient get() = clientProvider.client
     private val json = Json { ignoreUnknownKeys = true }
@@ -364,6 +368,7 @@ class AppsRepositoryImpl(
 
     override suspend fun exportApps(): String {
         val apps = appsRepository.getAllInstalledApps().first()
+        val favourites = favouritesRepository.getAllFavorites().first()
         val exported =
             ExportedAppList(
                 version = 4,
@@ -382,6 +387,21 @@ class AppsRepositoryImpl(
                             assetGlobPattern = app.assetGlobPattern,
                             pickedAssetIndex = app.pickedAssetIndex,
                             pickedAssetSiblingCount = app.pickedAssetSiblingCount,
+                        )
+                    },
+                favourites =
+                    favourites.map { favourite ->
+                        ExportedFavourite(
+                            repoId = favourite.repoId,
+                            repoName = favourite.repoName,
+                            repoOwner = favourite.repoOwner,
+                            repoOwnerAvatarUrl = favourite.repoOwnerAvatarUrl,
+                            repoDescription = favourite.repoDescription,
+                            primaryLanguage = favourite.primaryLanguage,
+                            repoUrl = favourite.repoUrl,
+                            latestVersion = favourite.latestVersion,
+                            latestReleaseUrl = favourite.latestReleaseUrl,
+                            addedAt = favourite.addedAt,
                         )
                     },
             )
@@ -525,6 +545,36 @@ class AppsRepositoryImpl(
                 imported += label
             } catch (e: Exception) {
                 logger.error("Failed to import $label: ${e.message}")
+                failed += label
+            }
+        }
+
+        for (favourite in exportedList.favourites) {
+            val label = "${favourite.repoOwner}/${favourite.repoName}"
+            try {
+                if (favouritesRepository.isFavoriteSync(favourite.repoId)) {
+                    skipped += label
+                } else {
+                    val now = Clock.System.now().toEpochMilliseconds()
+                    favouritesRepository.toggleFavorite(
+                        FavoriteRepo(
+                            repoId = favourite.repoId,
+                            repoName = favourite.repoName,
+                            repoOwner = favourite.repoOwner,
+                            repoOwnerAvatarUrl = favourite.repoOwnerAvatarUrl,
+                            repoDescription = favourite.repoDescription,
+                            primaryLanguage = favourite.primaryLanguage,
+                            repoUrl = favourite.repoUrl,
+                            latestVersion = favourite.latestVersion,
+                            latestReleaseUrl = favourite.latestReleaseUrl,
+                            addedAt = if (favourite.addedAt > 0L) favourite.addedAt else now,
+                            lastSyncedAt = now,
+                        ),
+                    )
+                    imported += label
+                }
+            } catch (e: Exception) {
+                logger.error("Failed to import favourite $label: ${e.message}")
                 failed += label
             }
         }

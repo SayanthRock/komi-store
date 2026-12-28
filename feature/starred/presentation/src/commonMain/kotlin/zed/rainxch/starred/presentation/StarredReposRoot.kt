@@ -1,7 +1,6 @@
 package zed.rainxch.starred.presentation
 
 import androidx.compose.foundation.clickable
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +21,8 @@ import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.foundation.layout.Row
 import zed.rainxch.core.presentation.components.surfaces.KomiSurface
 import zed.rainxch.core.presentation.components.surfaces.KomiSurfaceElevation
@@ -304,10 +305,16 @@ private fun StarredTopBar(
         subtitle = subtitle,
         size = KomiTopBarSize.Compact,
         onBack = { onAction(StarredReposAction.OnNavigateBackClick) },
-        actions = if (isSyncing || hasRepos) {
-            {
+        actions = {
                 if (isSyncing) {
                     KomiCircularProgress(modifier = Modifier.size(24.dp))
+                } else {
+                    KomiIconButton(
+                        icon = Icons.Rounded.Refresh,
+                        contentDescription = stringResource(Res.string.details_refresh),
+                        onClick = { onAction(StarredReposAction.OnRefresh) },
+                        variant = KomiButtonVariant.Tonal,
+                    )
                 }
 
                 if (hasRepos) {
@@ -327,9 +334,6 @@ private fun StarredTopBar(
                         },
                     )
                 }
-            }
-        } else {
-            null
         },
     )
 }

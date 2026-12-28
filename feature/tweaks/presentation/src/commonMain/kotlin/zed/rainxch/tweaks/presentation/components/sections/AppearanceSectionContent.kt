@@ -7,6 +7,7 @@ import zed.rainxch.core.domain.isDesktop
 import zed.rainxch.core.domain.model.appearance.AppPersonality
 import zed.rainxch.core.domain.model.appearance.ContentWidth
 import zed.rainxch.core.domain.model.appearance.MangaPaperId
+import zed.rainxch.core.domain.model.settings.StartTab
 import zed.rainxch.core.domain.repository.SYSTEM_DEFAULT_DISPLAY_MODE_ID
 import zed.rainxch.core.presentation.components.inputs.KomiSwitch
 import zed.rainxch.core.presentation.components.overlays.KomiDropdown
@@ -134,6 +135,76 @@ fun appearanceSectionContent(
                             KomiSegmentedItem(value = false, title = stringResource(Res.string.repo_layout_list)),
                             KomiSegmentedItem(value = true, title = stringResource(Res.string.repo_layout_grid)),
                         ),
+                )
+            },
+        )
+
+        val startTabEntries =
+            StartTab.entries
+                .map { tab ->
+                    KomiMenuItem(
+                        id = tab.name,
+                        label =
+                            stringResource(
+                                when (tab) {
+                                    StartTab.EXPLORE -> Res.string.bottom_nav_explore_title
+                                    StartTab.CHARTS -> Res.string.bottom_nav_top_charts_title
+                                    StartTab.SEARCH -> Res.string.bottom_nav_search_title
+                                    StartTab.LIBRARY -> Res.string.bottom_nav_apps_title
+                                    StartTab.PROFILE -> Res.string.bottom_nav_profile_title
+                                },
+                            ),
+                    )
+                }.toImmutableList()
+        KomiDropdown(
+            entries = startTabEntries,
+            onSelect = { item -> onAction(TweaksAction.OnStartTabSelected(StartTab.valueOf(item.id))) },
+            value = state.startTab.name,
+            trigger = { onClick ->
+                SettingsRow(
+                    title = stringResource(Res.string.start_tab_title),
+                    subtitle = stringResource(Res.string.start_tab_description),
+                    onClick = onClick,
+                    trailing = {
+                        SettingsValuePill(
+                            value = startTabEntries.first { it.id == state.startTab.name }.label,
+                            onClick = onClick,
+                        )
+                    },
+                )
+            },
+        )
+
+        val updateDelayEntries =
+            listOf(0, 1, 3, 7, 14, 30)
+                .map { days ->
+                    KomiMenuItem(
+                        id = days.toString(),
+                        label =
+                            if (days == 0) {
+                                stringResource(Res.string.update_delay_off)
+                            } else {
+                                stringResource(Res.string.update_delay_days, days)
+                            },
+                    )
+                }.toImmutableList()
+        KomiDropdown(
+            entries = updateDelayEntries,
+            onSelect = { item -> onAction(TweaksAction.OnUpdateDelayDaysSelected(item.id.toInt())) },
+            value = state.updateDelayDays.toString(),
+            trigger = { onClick ->
+                SettingsRow(
+                    title = stringResource(Res.string.update_delay_title),
+                    subtitle = stringResource(Res.string.update_delay_description),
+                    onClick = onClick,
+                    trailing = {
+                        SettingsValuePill(
+                            value =
+                                updateDelayEntries.firstOrNull { it.id == state.updateDelayDays.toString() }?.label
+                                    ?: state.updateDelayDays.toString(),
+                            onClick = onClick,
+                        )
+                    },
                 )
             },
         )

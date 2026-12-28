@@ -248,10 +248,12 @@ class ExternalImportRepositoryImpl(
                                 backendResults[candidate.packageName]?.maxOfOrNull { it.confidence },
                             ).maxOrNull() ?: 0.0
                         existing < FORGEJO_SEARCH_SKIP_THRESHOLD
-                    }.mapNotNull { candidate ->
-                        val query = candidate.appLabel.trim().takeIf { it.isNotEmpty() }
-                        if (query == null) null else candidate to query
-                    }.take(totalBudget)
+                    }.map { candidate ->
+                        candidate to
+                            zed.rainxch.core.domain.utils
+                                .packageSearchQueries(candidate.appLabel, candidate.packageName)
+                    }.filter { (_, queries) -> queries.isNotEmpty() }
+                    .take(totalBudget)
                     .toList()
 
             data class SearchTask(
@@ -260,9 +262,9 @@ class ExternalImportRepositoryImpl(
                 val query: String,
             )
             val tasks =
-                eligible.flatMap { (candidate, query) ->
-                    forgejoHostList.map { host ->
-                        SearchTask(candidate.packageName, host, query)
+                eligible.flatMap { (candidate, queries) ->
+                    forgejoHostList.flatMap { host ->
+                        queries.map { query -> SearchTask(candidate.packageName, host, query) }
                     }
                 }
             if (tasks.isNotEmpty()) {

@@ -21,6 +21,7 @@ import zed.rainxch.core.domain.model.installation.RootAvailability
 import zed.rainxch.core.domain.model.installation.ShizukuAvailability
 import zed.rainxch.core.domain.model.settings.AppLanguages
 import zed.rainxch.core.domain.model.settings.ProxyScope
+import zed.rainxch.core.domain.model.settings.StartTab
 import zed.rainxch.core.domain.model.settings.SupportedTranslationLanguages
 import zed.rainxch.core.domain.model.settings.TranslationProvider
 import zed.rainxch.core.domain.repository.SYSTEM_DEFAULT_DISPLAY_MODE_ID
@@ -60,6 +61,8 @@ data class TweaksState(
     val includePreReleases: Boolean = false,
     val isHideSeenEnabled: Boolean = false,
     val isScrollbarEnabled: Boolean = false,
+    val startTab: StartTab = StartTab.EXPLORE,
+    val updateDelayDays: Int = 0,
     val contentWidth: ContentWidth = ContentWidth.COMPACT,
     val displayModeId: Int = SYSTEM_DEFAULT_DISPLAY_MODE_ID,
     val translationProvider: TranslationProvider = TranslationProvider.Default,

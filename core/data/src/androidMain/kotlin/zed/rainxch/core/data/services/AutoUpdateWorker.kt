@@ -35,6 +35,7 @@ import zed.rainxch.core.domain.repository.InstalledAppsRepository
 import zed.rainxch.core.domain.repository.TweaksRepository
 import zed.rainxch.core.domain.system.Installer
 import zed.rainxch.core.domain.system.SystemInstallSerializer
+import zed.rainxch.core.domain.utils.isUpdateDelaySatisfied
 
 class AutoUpdateWorker(
     context: Context,
@@ -92,7 +93,15 @@ class AutoUpdateWorker(
                 return Result.success()
             }
 
-            val appsWithUpdates = installedAppsRepository.getAppsWithUpdates().first()
+            val updateDelayDays = tweaksRepository.getUpdateDelayDays().first()
+            val nowMillis = System.currentTimeMillis()
+            val appsWithUpdates =
+                installedAppsRepository
+                    .getAppsWithUpdates()
+                    .first()
+                    .filter { app ->
+                        isUpdateDelaySatisfied(app.latestReleasePublishedAt, updateDelayDays, nowMillis)
+                    }
             if (appsWithUpdates.isEmpty()) {
                 Logger.d { "AutoUpdateWorker: No apps need updating" }
                 return Result.success()

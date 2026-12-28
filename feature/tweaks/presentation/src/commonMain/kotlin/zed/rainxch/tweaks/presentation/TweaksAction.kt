@@ -8,6 +8,7 @@ import zed.rainxch.core.domain.model.appearance.FontTheme
 import zed.rainxch.core.domain.model.appearance.MangaPaperId
 import zed.rainxch.core.domain.model.installation.InstallerType
 import zed.rainxch.core.domain.model.settings.ProxyScope
+import zed.rainxch.core.domain.model.settings.StartTab
 import zed.rainxch.core.domain.model.settings.TranslationProvider
 import zed.rainxch.tweaks.presentation.components.desktop.DesktopSection
 import zed.rainxch.tweaks.presentation.model.ProxyType
@@ -45,6 +46,14 @@ sealed interface TweaksAction {
 
     data class OnFontThemeSelected(
         val fontTheme: FontTheme,
+    ) : TweaksAction
+
+    data class OnStartTabSelected(
+        val tab: StartTab,
+    ) : TweaksAction
+
+    data class OnUpdateDelayDaysSelected(
+        val days: Int,
     ) : TweaksAction
 
     data class OnScrollbarToggled(
