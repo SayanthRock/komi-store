@@ -109,7 +109,6 @@ internal class YoudaoTranslator(
             "auto", "" -> "auto"
             "zh", "zh-cn", "zh-hans" -> "zh-CHS"
             "zh-tw", "zh-hant" -> "zh-CHT"
-            "pt-br" -> "pt"
             else -> code
         }
 

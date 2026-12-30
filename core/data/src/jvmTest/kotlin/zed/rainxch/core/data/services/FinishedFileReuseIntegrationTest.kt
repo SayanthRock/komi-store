@@ -1,10 +1,8 @@
 package zed.rainxch.core.data.services
 
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import zed.rainxch.core.data.network.DesktopDigestVerifier
-import zed.rainxch.core.domain.model.settings.ProxyConfig
 import zed.rainxch.core.domain.network.AssetIdentity
 import zed.rainxch.core.domain.utils.AssetFileName
 import java.io.File
@@ -88,7 +86,6 @@ class FinishedFileReuseIntegrationTest {
             files = FakeFileLocations(dir),
             tokenStore = FakeTokenStore(),
             digestVerifier = DesktopDigestVerifier(),
-            proxyConfigFlow = MutableStateFlow(ProxyConfig.System),
         )
 
     private suspend fun withTempDownloadsDir(block: suspend (File) -> Unit) {

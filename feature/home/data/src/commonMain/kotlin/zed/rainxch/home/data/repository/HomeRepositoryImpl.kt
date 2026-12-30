@@ -38,7 +38,6 @@ import zed.rainxch.core.domain.model.error.RateLimitException
 import zed.rainxch.core.domain.model.repository.DiscoveryPlatform
 import zed.rainxch.core.domain.model.repository.PaginatedDiscoveryRepositories
 import zed.rainxch.core.domain.model.system.Platform
-import zed.rainxch.core.domain.utils.isWindowsInstaller
 import zed.rainxch.home.data.data_source.CachedRepositoriesDataSource
 import zed.rainxch.home.data.dto.CachedRepoResponse
 import zed.rainxch.home.data.mappers.toGithubRepoSummary
@@ -643,7 +642,7 @@ class HomeRepositoryImpl(
                         }
 
                         Platform.WINDOWS -> {
-                            isWindowsInstaller(name)
+                            name.endsWith(".msi") || name.endsWith(".exe")
                         }
 
                         Platform.MACOS -> {

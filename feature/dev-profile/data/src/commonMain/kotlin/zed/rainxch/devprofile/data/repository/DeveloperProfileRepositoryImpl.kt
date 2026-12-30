@@ -26,7 +26,6 @@ import zed.rainxch.core.domain.logging.KomiStoreLogger
 import zed.rainxch.core.domain.model.error.RateLimitException
 import zed.rainxch.core.domain.model.system.Platform
 import zed.rainxch.core.domain.repository.FavouritesRepository
-import zed.rainxch.core.domain.utils.isWindowsInstaller
 import zed.rainxch.devprofile.data.dto.ContributionsResponse
 import zed.rainxch.devprofile.data.dto.GitHubRepoResponse
 import zed.rainxch.devprofile.data.dto.GitHubUserResponse
@@ -255,7 +254,7 @@ class DeveloperProfileRepositoryImpl(
                             }
 
                             Platform.WINDOWS -> {
-                                isWindowsInstaller(name)
+                                name.endsWith(".msi") || name.endsWith(".exe")
                             }
 
                             Platform.MACOS -> {
@@ -310,7 +309,7 @@ class DeveloperProfileRepositoryImpl(
                         }
 
                         Platform.WINDOWS -> {
-                            isWindowsInstaller(name)
+                            name.endsWith(".msi") || name.endsWith(".exe")
                         }
 
                         Platform.MACOS -> {

@@ -91,12 +91,3 @@ data class AppsState(
     val inProgressDownloads: ImmutableList<OrchestratedDownload> = persistentListOf(),
     val hiddenRowPackages: ImmutableSet<String> = persistentSetOf(),
 )
-
-internal fun AppsState.linkValidationFailed(message: String): AppsState =
-    copy(
-        isValidatingRepo = false,
-        linkValidationStatus = null,
-        repoValidationError = message,
-        fetchedRepoInfo = null,
-        linkSourceHost = null,
-    )

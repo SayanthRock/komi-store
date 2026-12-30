@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withTimeoutOrNull
 import zed.rainxch.core.data.local.db.AppDatabase
 import zed.rainxch.core.data.local.db.dao.InstalledAppDao
 import zed.rainxch.core.data.local.db.dao.UpdateHistoryDao
@@ -17,7 +16,6 @@ import zed.rainxch.core.data.local.db.dao.adoptMatchedTag
 import zed.rainxch.core.data.local.db.dao.recordUnmatchedRelease
 import zed.rainxch.core.data.local.db.entities.InstalledAppEntity
 import zed.rainxch.core.data.local.db.entities.UpdateHistoryEntity
-import zed.rainxch.core.data.mappers.predatesStoredLatest
 import zed.rainxch.core.data.mappers.toDomain
 import zed.rainxch.core.data.mappers.toEntity
 import zed.rainxch.core.data.mappers.toReleaseWindow
@@ -42,8 +40,6 @@ import zed.rainxch.core.domain.utils.TrackedReleaseResolver
 import zed.rainxch.core.domain.utils.UpdateVerdict
 import zed.rainxch.core.domain.utils.VersionMath
 import kotlin.coroutines.cancellation.CancellationException
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.seconds
 
 class InstalledAppsRepositoryImpl(
     private val database: AppDatabase,
@@ -70,7 +66,6 @@ class InstalledAppsRepositoryImpl(
 
     private companion object {
         const val RELEASE_WINDOW = 50
-        val HOST_READ_TIMEOUT = 15.seconds
     }
 
     override suspend fun <R> executeInTransaction(block: suspend () -> R): R =
@@ -178,7 +173,12 @@ class InstalledAppsRepositoryImpl(
 
     override suspend fun checkForUpdates(packageName: String): Boolean =
         checkEnabledApp(packageName, recordUnmatched = true) { app ->
-            currentWindow(app, fetchReleaseWindow(app.repoOwner, app.repoName, includePreReleases = true, app.sourceHost))
+            fetchReleaseWindow(
+                owner = app.repoOwner,
+                repo = app.repoName,
+                includePreReleases = app.includePreReleases,
+                sourceHost = app.sourceHost,
+            )
         }
 
     override suspend fun checkForUpdatesWithReleases(
@@ -186,25 +186,8 @@ class InstalledAppsRepositoryImpl(
         releases: List<GithubRelease>,
     ): Boolean =
         checkEnabledApp(packageName, recordUnmatched = false) { app ->
-            currentWindow(app, releases)
+            releases.toUpdateCheckWindow(includePreReleases = app.includePreReleases, limit = RELEASE_WINDOW)
         }
-
-    private suspend fun currentWindow(
-        app: InstalledAppEntity,
-        copy: List<GithubRelease>,
-    ): List<GithubRelease> {
-        val releases =
-            if (copy.predatesStoredLatest(app, Clock.System.now())) {
-                Logger.d { "Release copy for ${app.appName} is older than its stored latest; reading GitHub" }
-                // No answer leaves the window empty, which keeps the stored update state.
-                withTimeoutOrNull(HOST_READ_TIMEOUT) {
-                    fetchGithubReleaseWindow(httpClient, app.repoOwner, app.repoName, includePreReleases = true, RELEASE_WINDOW)
-                }.orEmpty()
-            } else {
-                copy
-            }
-        return releases.toUpdateCheckWindow(includePreReleases = app.includePreReleases, limit = RELEASE_WINDOW)
-    }
 
     private suspend fun checkEnabledApp(
         packageName: String,

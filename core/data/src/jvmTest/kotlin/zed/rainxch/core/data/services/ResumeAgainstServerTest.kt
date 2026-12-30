@@ -3,7 +3,6 @@ package zed.rainxch.core.data.services
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -13,7 +12,6 @@ import zed.rainxch.core.data.download.PartialIdentity
 import zed.rainxch.core.data.download.PartialNaming
 import zed.rainxch.core.data.download.PartialRetry
 import zed.rainxch.core.data.network.DesktopDigestVerifier
-import zed.rainxch.core.domain.model.settings.ProxyConfig
 import zed.rainxch.core.domain.network.AssetIdentity
 import zed.rainxch.core.domain.utils.AssetFileName
 import java.io.File
@@ -358,7 +356,6 @@ class ResumeAgainstServerTest {
             files = FakeFileLocations(dir),
             tokenStore = FakeTokenStore(),
             digestVerifier = DesktopDigestVerifier(),
-            proxyConfigFlow = MutableStateFlow(ProxyConfig.System),
         )
 
     private suspend fun withTempDownloadsDir(block: suspend (File) -> Unit) {

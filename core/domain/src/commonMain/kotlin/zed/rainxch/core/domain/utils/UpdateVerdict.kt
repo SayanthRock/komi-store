@@ -109,15 +109,8 @@ object UpdateVerdict {
                 false
             }
 
-        // A rolling marker such as "nightly" names no single build, a commit hash does.
         val deviceRunsMatchedRelease =
-            !VersionMath.isOpaqueMarker(matched.tag) &&
-                VersionMath.isExactSameVersion(installed.versionName, matched.tag)
-        val deviceRunsMatchedCommit = timestampTracked && deviceRunsMatchedRelease
-        val installedIsCommit =
-            VersionMath.isTimestampTrackedTag(installed.tag) && !VersionMath.isOpaqueMarker(installed.tag)
-        val sameReleaseStillPending =
-            stored.wasUpdateAvailable && VersionMath.isExactSameVersion(matched.tag, stored.latestTag)
+            !timestampTracked && VersionMath.isExactSameVersion(installed.versionName, matched.tag)
 
         val tagVerdict =
             when {
@@ -129,9 +122,8 @@ object UpdateVerdict {
                     false
                 }
 
-                // A commit hash cannot be ordered against a version, so the publish time decides.
                 !reconcilable -> {
-                    installedIsCommit && (publishedAtAdvanced || sameReleaseStillPending)
+                    false
                 }
 
                 else -> {
@@ -195,16 +187,12 @@ object UpdateVerdict {
                     false
                 }
 
-                sameTagRebuild -> {
-                    true
-                }
-
-                deviceRunsMatchedCommit -> {
-                    false
-                }
-
                 selfAttestedSameFile != null -> {
                     !selfAttestedSameFile
+                }
+
+                sameTagRebuild -> {
+                    true
                 }
 
                 deviceRunsMatchedRelease -> {

@@ -15,7 +15,6 @@ val searchModule =
                 cacheManager = get(),
                 forgejoClientRegistry = get(),
                 tokenStore = get(),
-                rateLimitRepository = get(),
             )
         }
 

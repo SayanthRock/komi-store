@@ -1,5 +1,6 @@
 package zed.rainxch.core.data.mirror
 
+import io.ktor.client.HttpClient
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
@@ -10,14 +11,13 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import zed.rainxch.core.data.network.DiscoveryClientProvider
 import zed.rainxch.core.data.network.MirrorRewriter
 import zed.rainxch.core.domain.model.mirror.MirrorConfig
 import zed.rainxch.core.domain.network.MirrorLatencyProbe
 import kotlin.time.TimeSource
 
 class MirrorLatencyProbeImpl(
-    private val clientProvider: DiscoveryClientProvider,
+    private val client: HttpClient,
 ) : MirrorLatencyProbe {
     override suspend fun probe(mirrors: List<MirrorConfig>): Map<String, Int> {
         val targets = probeTargets(mirrors)
@@ -49,7 +49,7 @@ class MirrorLatencyProbeImpl(
         try {
             val mark = TimeSource.Monotonic.markNow()
             val response =
-                clientProvider.client.get(url) {
+                client.get(url) {
                     timeout {
                         requestTimeoutMillis = timeoutMs
                         connectTimeoutMillis = timeoutMs

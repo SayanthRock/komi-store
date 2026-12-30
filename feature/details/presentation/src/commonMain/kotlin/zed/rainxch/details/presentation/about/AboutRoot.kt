@@ -1,6 +1,7 @@
 package zed.rainxch.details.presentation.about
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -92,7 +93,7 @@ private fun AboutScreen(
     onClearTranslation: () -> Unit,
     onNavigateToMarkdownViewer: (String) -> Unit,
 ) {
-    val isDark = LocalPersonality.current.colors.isDark
+    val isDark = isSystemInDarkTheme()
     val probeClient = koinInject<HttpClient>(qualifier = named("test"))
     val imageTransformer = remember(probeClient) { MarkdownImageTransformer(probeClient) }
     val colors = rememberMarkdownColors()

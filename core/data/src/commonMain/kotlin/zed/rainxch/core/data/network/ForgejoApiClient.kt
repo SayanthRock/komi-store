@@ -14,7 +14,6 @@ import io.ktor.client.request.url
 import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.util.network.UnresolvedAddressException
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.json.Json
 import zed.rainxch.core.data.dto.ForgejoRepoNetworkModel
 import zed.rainxch.core.data.dto.ForgejoSearchResponse
@@ -27,13 +26,13 @@ import java.io.IOException
 
 class ForgejoApiClient(
     host: String,
-    proxyConfigFlow: StateFlow<ProxyConfig?>,
+    proxyConfig: ProxyConfig = ProxyConfig.System,
     hostTokenRepository: HostTokenRepository,
 ) {
     private val baseUrl: String = "https://$host/api/v1"
 
     private val client: HttpClient =
-        createPlatformHttpClient(proxyConfigFlow).config {
+        createPlatformHttpClient(proxyConfig).config {
             install(ContentNegotiation) {
                 json(JSON)
             }

@@ -131,7 +131,7 @@ private fun ExpandableMarkdownContent(
     onMeasured: (Float) -> Unit,
 ) {
     val raw = release.description ?: stringResource(Res.string.no_release_notes)
-    val isDark = LocalPersonality.current.colors.isDark
+    val isDark = androidx.compose.foundation.isSystemInDarkTheme()
 
     var fullChunks by remember(raw, isDark) { mutableStateOf<List<String>?>(null) }
     LaunchedEffect(raw, isDark) {

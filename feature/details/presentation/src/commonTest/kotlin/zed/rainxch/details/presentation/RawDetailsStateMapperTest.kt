@@ -4,9 +4,7 @@ import zed.rainxch.core.domain.model.account.github.GithubRelease
 import zed.rainxch.details.presentation.model.TranslationState
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class RawDetailsStateMapperTest {
     @Test
@@ -94,12 +92,6 @@ class RawDetailsStateMapperTest {
             ).toView()
 
         assertNull(state.selectedRelease?.description)
-    }
-
-    @Test
-    fun turning_off_the_icon_colors_reaches_the_screen_state() {
-        assertTrue(RawDetailsState().toView().seedColorsEnabled)
-        assertFalse(RawDetailsState(seedColorsEnabled = false).toView().seedColorsEnabled)
     }
 
     private fun release(

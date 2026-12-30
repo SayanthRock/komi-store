@@ -1,6 +1,7 @@
 package zed.rainxch.home.data.data_source.impl
 
-import io.ktor.client.plugins.timeout
+import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
@@ -15,7 +16,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import zed.rainxch.core.data.network.BackendApiClient
-import zed.rainxch.core.data.network.DiscoveryClientProvider
 import zed.rainxch.core.data.network.OFFLINE_MIRROR_BASE
 import zed.rainxch.core.domain.logging.KomiStoreLogger
 import zed.rainxch.core.domain.model.repository.DiscoveryPlatform
@@ -34,13 +34,22 @@ import kotlin.time.Instant
 @OptIn(ExperimentalTime::class)
 class CachedRepositoriesDataSourceImpl(
     private val backendApiClient: BackendApiClient,
-    private val clientProvider: DiscoveryClientProvider,
     private val logger: KomiStoreLogger,
 ) : CachedRepositoriesDataSource {
     private val json =
         Json {
             ignoreUnknownKeys = true
             isLenient = true
+        }
+
+    private val fallbackHttpClient =
+        HttpClient {
+            install(HttpTimeout) {
+                requestTimeoutMillis = 10_000
+                connectTimeoutMillis = 5_000
+                socketTimeoutMillis = 10_000
+            }
+            expectSuccess = false
         }
 
     private val cacheMutex = Mutex()
@@ -421,14 +430,7 @@ class CachedRepositoriesDataSourceImpl(
         }
         return try {
             logger.debug("Fetching fallback: $url")
-            val response: HttpResponse =
-                clientProvider.client.get(url) {
-                    timeout {
-                        requestTimeoutMillis = FALLBACK_REQUEST_TIMEOUT_MS
-                        connectTimeoutMillis = FALLBACK_CONNECT_TIMEOUT_MS
-                        socketTimeoutMillis = FALLBACK_REQUEST_TIMEOUT_MS
-                    }
-                }
+            val response: HttpResponse = fallbackHttpClient.get(url)
             if (response.status.isSuccess()) {
                 json.decodeFromString<CachedRepoResponse>(response.bodyAsText())
                     .let { repoResponse ->
@@ -475,8 +477,6 @@ class CachedRepositoriesDataSourceImpl(
     }
 
     private companion object {
-        private const val FALLBACK_REQUEST_TIMEOUT_MS = 10_000L
-        private const val FALLBACK_CONNECT_TIMEOUT_MS = 5_000L
         private val CACHE_TTL = 1.hours
     }
 
