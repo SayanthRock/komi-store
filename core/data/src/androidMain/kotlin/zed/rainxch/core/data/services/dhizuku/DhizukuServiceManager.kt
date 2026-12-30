@@ -45,10 +45,10 @@ class DhizukuServiceManager(
 
     private fun computeStatus(): DhizukuStatus =
         try {
-            if (!isPackageInstalled(DHIZUKU_PACKAGE)) {
-                Logger.d(TAG) { "computeStatus() — Dhizuku package not installed" }
-                DhizukuStatus.NOT_INSTALLED
-            } else {
+            // Do not gate on the original com.rosan.dhizuku package: alternative
+            // Device Owner providers (e.g. Shevery) serve the Dhizuku API
+            // natively, and Dhizuku.init() discovers the current owner itself.
+            run {
                 val initialized =
                     try {
                         Dhizuku.init(context)
@@ -78,16 +78,6 @@ class DhizukuServiceManager(
         } catch (e: Exception) {
             Logger.w(TAG) { "Error checking Dhizuku status: ${e.javaClass.simpleName}: ${e.message}" }
             DhizukuStatus.NOT_RUNNING
-        }
-
-    private fun isPackageInstalled(packageName: String): Boolean =
-        try {
-            context.packageManager.getPackageInfo(packageName, 0)
-            true
-        } catch (_: PackageManager.NameNotFoundException) {
-            false
-        } catch (_: Exception) {
-            false
         }
 
     fun requestPermission() {
@@ -212,7 +202,6 @@ class DhizukuServiceManager(
 
     companion object {
         private const val TAG = "DhizukuServiceManager"
-        private const val DHIZUKU_PACKAGE = "com.rosan.dhizuku"
         private const val BIND_TIMEOUT_MS = 15_000L
     }
 }
