@@ -164,10 +164,9 @@ fun DetailsRoot(
         }
     }
 
-    // Classic takes the page's colors from the app's icon, sheets and dialogs included, unless the
-    // user turned that off in the settings.
+    // Classic takes the page's colors from the app's icon, sheets and dialogs included.
     val seed =
-        if (!state.seedColorsEnabled || LocalPersonality.current is MangaPersonality) {
+        if (LocalPersonality.current is MangaPersonality) {
             null
         } else {
             rememberIconSeedColor(
@@ -597,9 +596,17 @@ fun DetailsScreen(
         val contentWidthDp = contentWidthCap()
         val pullEnabled = remember { isPullToRefreshSupported() }
 
+        val isDesktop = remember { isDesktop() }
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .scrollable(
+                    state = listState,
+                    orientation = Orientation.Vertical,
+
+                    reverseDirection = true,
+                    enabled = isDesktop,
+                )
                 .onSizeChanged { size ->
 
                     val newHeight = with(density) { size.height.toDp() }
@@ -607,21 +614,6 @@ fun DetailsScreen(
                 },
             contentAlignment = Alignment.Center,
         ) {
-            // The wheel over the empty side margins. It sits behind the list and not around it, so
-            // the list never gets a second handler for its own wheel input.
-            if (isDesktop()) {
-                Box(
-                    modifier =
-                        Modifier
-                            .matchParentSize()
-                            .scrollable(
-                                state = listState,
-                                orientation = Orientation.Vertical,
-                                reverseDirection = true,
-                            ),
-                )
-            }
-
             ScrollbarContainer(
                 listState = listState,
                 enabled = isScrollbarEnabled,

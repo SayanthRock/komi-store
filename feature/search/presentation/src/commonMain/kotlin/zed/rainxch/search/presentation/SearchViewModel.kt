@@ -508,10 +508,8 @@ class SearchViewModel(
 
                                 currentState.copy(
                                     repositories = allRepos,
-                                    isLoading = allRepos.isEmpty(),
-                                    isLoadingMore = allRepos.isNotEmpty(),
                                     hasMorePages = paginatedRepos.hasMore,
-                                    totalCount = allRepos.size.takeIf { it > 0 },
+                                    totalCount = allRepos.size,
                                     errorMessage = null,
                                     passthroughAttempted = paginatedRepos.passthroughAttempted,
                                 )
@@ -519,11 +517,7 @@ class SearchViewModel(
                         }
 
                     _state.update {
-                        it.copy(
-                            isLoading = false,
-                            isLoadingMore = false,
-                            totalCount = it.repositories.size,
-                        )
+                        it.copy(isLoading = false, isLoadingMore = false)
                     }
                 } catch (e: RateLimitException) {
                     logger.debug("Rate limit exceeded: ${e.message}")
@@ -554,19 +548,6 @@ class SearchViewModel(
                     }
                 }
             }
-    }
-
-    private fun cancelSearchAndClearResults() {
-        currentSearchJob?.cancel()
-        _state.update {
-            it.copy(
-                repositories = persistentListOf(),
-                isLoading = false,
-                isLoadingMore = false,
-                errorMessage = null,
-                totalCount = null,
-            )
-        }
     }
 
     fun onAction(action: SearchAction) {
@@ -610,8 +591,28 @@ class SearchViewModel(
                     )
                 }
 
-                if (action.query.isBlank() || isEntirelyGithubUrls(action.query)) {
-                    cancelSearchAndClearResults()
+                if (action.query.isBlank()) {
+                    currentSearchJob?.cancel()
+                    _state.update {
+                        it.copy(
+                            repositories = persistentListOf(),
+                            isLoading = false,
+                            isLoadingMore = false,
+                            errorMessage = null,
+                            totalCount = null,
+                        )
+                    }
+                } else if (isEntirelyGithubUrls(action.query)) {
+                    currentSearchJob?.cancel()
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            isLoadingMore = false,
+                            errorMessage = null,
+                            repositories = persistentListOf(),
+                            totalCount = null,
+                        )
+                    }
                 }
             }
 
@@ -701,10 +702,14 @@ class SearchViewModel(
             }
 
             SearchAction.OnClearClick -> {
-                cancelSearchAndClearResults()
                 _state.update {
                     it.copy(
                         query = "",
+                        repositories = persistentListOf(),
+                        isLoading = false,
+                        isLoadingMore = false,
+                        errorMessage = null,
+                        totalCount = null,
                         detectedLinks = persistentListOf(),
                     )
                 }
@@ -737,11 +742,15 @@ class SearchViewModel(
                                 ),
                             )
                         } else {
-                            cancelSearchAndClearResults()
                             _state.update {
                                 it.copy(
                                     query = clipText,
                                     detectedLinks = links,
+                                    repositories = persistentListOf(),
+                                    totalCount = null,
+                                    isLoading = false,
+                                    isLoadingMore = false,
+                                    errorMessage = null,
                                 )
                             }
                         }

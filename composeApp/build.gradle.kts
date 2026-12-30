@@ -19,7 +19,6 @@ kotlin {
 
             // Coil SVG decoder registered in App() via SingletonImageLoaderFactory
             implementation(libs.coil3.compose)
-            implementation(libs.coil3.network.ktor)
             implementation(libs.coil3.svg)
 
             implementation(projects.feature.apps.domain)
@@ -100,12 +99,6 @@ kotlin {
 
                 implementation(libs.slf4j.simple)
                 implementation(libs.jna.platform)
-            }
-        }
-
-        jvmTest {
-            dependencies {
-                implementation(kotlin("test"))
             }
         }
     }

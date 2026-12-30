@@ -40,10 +40,6 @@ sealed interface TweaksAction {
         val grid: Boolean,
     ) : TweaksAction
 
-    data class OnDetailsSeedColorsToggled(
-        val enabled: Boolean,
-    ) : TweaksAction
-
     data class OnDarkThemeChange(
         val isDarkTheme: Boolean?,
     ) : TweaksAction
@@ -337,8 +333,4 @@ sealed interface TweaksAction {
     data object OnClearSeenHistoryConfirm : TweaksAction
 
     data object OnShareDiagnosticLogs : TweaksAction
-
-    data object OnPickDownloadDirectory : TweaksAction
-
-    data object OnResetDownloadDirectory : TweaksAction
 }

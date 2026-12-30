@@ -97,5 +97,4 @@ internal data class RawDetailsState(
     val handoffPlatform: DiscoveryPlatform? = null,
     val reviewSummary: RatingSummary? = null,
     val topReviews: List<Review> = emptyList(),
-    val seedColorsEnabled: Boolean = true,
 )

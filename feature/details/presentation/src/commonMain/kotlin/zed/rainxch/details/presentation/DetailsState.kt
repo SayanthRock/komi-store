@@ -111,5 +111,4 @@ data class DetailsState(
     val selectedAppLabel: String? = null,
     val reviewSummary: RatingSummaryUi? = null,
     val topReviews: ImmutableList<ReviewUi> = persistentListOf(),
-    val seedColorsEnabled: Boolean = true,
 )

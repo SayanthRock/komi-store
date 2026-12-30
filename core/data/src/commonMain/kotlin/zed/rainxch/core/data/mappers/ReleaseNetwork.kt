@@ -21,8 +21,8 @@ fun ReleaseNetwork.toDomain(): GithubRelease =
         publishedAt = publishedAt ?: createdAt ?: "",
         description = body,
         assets = assets.map { it.toDomain() },
-        tarballUrl = tarballUrl.orEmpty(),
-        zipballUrl = zipballUrl.orEmpty(),
+        tarballUrl = tarballUrl,
+        zipballUrl = zipballUrl,
         htmlUrl = htmlUrl,
         isPrerelease = prerelease == true,
     )

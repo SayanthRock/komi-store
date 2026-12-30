@@ -8,14 +8,11 @@ import zed.rainxch.core.data.model.LinuxTerminal
 import zed.rainxch.core.domain.model.account.github.GithubAsset
 import zed.rainxch.core.domain.model.system.Platform
 import zed.rainxch.core.domain.model.system.SystemArchitecture
-import zed.rainxch.core.domain.system.DesktopOs
 import zed.rainxch.core.domain.system.InstallOutcome
 import zed.rainxch.core.domain.system.Installer
 import zed.rainxch.core.domain.system.InstallerInfoExtractor
 import zed.rainxch.core.domain.utils.AssetArchitectureMatcher
 import zed.rainxch.core.domain.utils.AssetSelector
-import zed.rainxch.core.domain.utils.isWindowsInstaller
-import zed.rainxch.core.domain.utils.windowsInstallerExtensions
 import java.awt.Desktop
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
@@ -36,7 +33,14 @@ class DesktopInstaller(
         determineSystemArchitecture()
     }
 
-    private val isRunningInFlatpak: Boolean = DesktopOs.isFlatpak
+    private val isRunningInFlatpak: Boolean by lazy {
+        try {
+            File("/.flatpak-info").exists() ||
+                System.getenv("FLATPAK_ID") != null
+        } catch (_: Exception) {
+            false
+        }
+    }
 
     override fun getApkInfoExtractor(): InstallerInfoExtractor = installerInfoExtractor
 
@@ -77,7 +81,7 @@ class DesktopInstaller(
                 }
 
                 Platform.WINDOWS -> {
-                    isWindowsInstaller(name)
+                    name.endsWith(".msi") || name.endsWith(".exe")
                 }
 
                 Platform.MACOS -> {
@@ -107,7 +111,7 @@ class DesktopInstaller(
                 }
 
                 Platform.WINDOWS -> {
-                    windowsInstallerExtensions
+                    listOf(".msi", ".exe")
                 }
 
                 Platform.MACOS -> {
@@ -382,7 +386,7 @@ class DesktopInstaller(
     override suspend fun isSupported(extOrMime: String): Boolean {
         val ext = extOrMime.lowercase().removePrefix(".")
         return when (platform) {
-            Platform.WINDOWS -> ".$ext" in windowsInstallerExtensions
+            Platform.WINDOWS -> ext in listOf("msi", "exe")
             Platform.MACOS -> ext in listOf("dmg", "pkg")
             Platform.LINUX -> ext in listOf("appimage", "deb", "rpm", "pkg.tar.zst", "zst")
             else -> false
@@ -623,10 +627,6 @@ class DesktopInstaller(
             "msi" -> {
                 val pb = ProcessBuilder("msiexec", "/i", file.absolutePath)
                 pb.start()
-            }
-
-            "msix", "msixbundle" -> {
-                Desktop.getDesktop().open(file)
             }
 
             "exe" -> {

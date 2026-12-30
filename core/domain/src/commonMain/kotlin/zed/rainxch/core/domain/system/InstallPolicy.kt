@@ -6,6 +6,4 @@ enum class InstallPolicy {
     InstallWhileForeground,
 
     DeferUntilUserAction,
-
-    SaveOnly,
 }

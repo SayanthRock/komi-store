@@ -1,7 +1,7 @@
 package zed.rainxch.core.data.repository
 
 import eu.anifantakis.lib.ksafe.KSafe
-import io.ktor.client.plugins.timeout
+import io.ktor.client.HttpClient
 import io.ktor.client.request.accept
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -22,7 +22,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
-import zed.rainxch.core.data.network.DiscoveryClientProvider
 import zed.rainxch.core.domain.model.account.HostNames
 import zed.rainxch.core.domain.model.account.HostToken
 import zed.rainxch.core.domain.model.account.TokenValidation
@@ -34,7 +33,7 @@ import kotlin.time.Clock
 
 class HostTokenRepositoryImpl(
     private val ksafe: KSafe,
-    private val clientProvider: DiscoveryClientProvider,
+    private val httpClient: HttpClient,
 ) : HostTokenRepository {
     private val initScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val rmwLock = Mutex()
@@ -99,12 +98,7 @@ class HostTokenRepositoryImpl(
         if (key.isBlank()) return Result.failure(IllegalArgumentException("blank host"))
         return try {
             val response =
-                clientProvider.client.get(buildUserUrl(key)) {
-                    timeout {
-                        requestTimeoutMillis = VALIDATE_TIMEOUT_MS
-                        connectTimeoutMillis = VALIDATE_TIMEOUT_MS
-                        socketTimeoutMillis = VALIDATE_TIMEOUT_MS
-                    }
+                httpClient.get(buildUserUrl(key)) {
                     accept(ContentType.Application.Json)
                     header(HttpHeaders.Authorization, "token $token")
                     header(HttpHeaders.UserAgent, "GithubStore/1.0 (host-token-validate)")
@@ -185,6 +179,5 @@ class HostTokenRepositoryImpl(
 
     private companion object {
         const val KEY_TOKENS_JSON = "host_tokens_v1"
-        const val VALIDATE_TIMEOUT_MS = 5_000L
     }
 }

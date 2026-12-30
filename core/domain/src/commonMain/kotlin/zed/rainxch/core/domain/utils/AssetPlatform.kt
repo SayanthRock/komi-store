@@ -24,9 +24,6 @@ fun isAndroidModuleZip(assetName: String): Boolean {
     val lower = assetName.lowercase()
     return lower.endsWith(".zip") && androidModuleZipSignature.containsMatchIn(lower)
 }
-val windowsInstallerExtensions = listOf(".msi", ".exe", ".msixbundle", ".msix")
-
-fun isWindowsInstaller(assetName: String): Boolean = windowsInstallerExtensions.any { assetName.endsWith(it, ignoreCase = true) }
 
 fun assetPlatformOf(assetName: String): DiscoveryPlatform? {
     val lower = assetName.lowercase()
@@ -43,7 +40,7 @@ fun assetPlatformOf(assetName: String): DiscoveryPlatform? {
             DiscoveryPlatform.Ios
         }
 
-        isWindowsInstaller(lower) -> {
+        lower.endsWith(".exe") || lower.endsWith(".msi") -> {
             DiscoveryPlatform.Windows
         }
 
@@ -64,27 +61,4 @@ fun assetPlatformOf(assetName: String): DiscoveryPlatform? {
             null
         }
     }
-}
-
-private val archiveExtensions =
-    listOf(
-        ".zip",
-        ".zipx",
-        ".7z",
-        ".rar",
-        ".tar",
-        ".tgz",
-        ".txz",
-        ".tbz",
-        ".tbz2",
-        ".tzst",
-        ".gz",
-        ".xz",
-        ".bz2",
-        ".zst",
-    )
-
-fun isArchiveAsset(assetName: String): Boolean {
-    val lower = assetName.lowercase()
-    return assetPlatformOf(assetName) == null && archiveExtensions.any { lower.endsWith(it) }
 }
