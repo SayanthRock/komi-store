@@ -48,31 +48,29 @@ class DhizukuServiceManager(
             // Do not gate on the original com.rosan.dhizuku package: alternative
             // Device Owner providers (e.g. Shevery) serve the Dhizuku API
             // natively, and Dhizuku.init() discovers the current owner itself.
-            run {
-                val initialized =
+            val initialized =
+                try {
+                    Dhizuku.init(context)
+                } catch (e: Exception) {
+                    Logger.w(TAG) { "Dhizuku.init() threw: ${e.message}" }
+                    false
+                }
+            Logger.d(TAG) { "computeStatus() — Dhizuku.init=$initialized" }
+            if (!initialized) {
+                DhizukuStatus.NOT_RUNNING
+            } else {
+                val granted =
                     try {
-                        Dhizuku.init(context)
+                        Dhizuku.isPermissionGranted()
                     } catch (e: Exception) {
-                        Logger.w(TAG) { "Dhizuku.init() threw: ${e.message}" }
+                        Logger.w(TAG) { "Dhizuku.isPermissionGranted() threw: ${e.message}" }
                         false
                     }
-                Logger.d(TAG) { "computeStatus() — Dhizuku.init=$initialized" }
-                if (!initialized) {
-                    DhizukuStatus.NOT_RUNNING
+                if (granted) {
+                    Logger.d(TAG) { "computeStatus() — READY" }
+                    DhizukuStatus.READY
                 } else {
-                    val granted =
-                        try {
-                            Dhizuku.isPermissionGranted()
-                        } catch (e: Exception) {
-                            Logger.w(TAG) { "Dhizuku.isPermissionGranted() threw: ${e.message}" }
-                            false
-                        }
-                    if (granted) {
-                        Logger.d(TAG) { "computeStatus() — READY" }
-                        DhizukuStatus.READY
-                    } else {
-                        DhizukuStatus.PERMISSION_NEEDED
-                    }
+                    DhizukuStatus.PERMISSION_NEEDED
                 }
             }
         } catch (e: Exception) {
